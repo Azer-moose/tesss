@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☕ カフェ経営シミュレーション Pro</title>
+  <style>
+    :root {
+      --bg: #f6f2ec;
+      --card-bg: #ffffff;
+      --primary: #4a2c11;
+      --primary-light: #6f4e37;
+      --accent: #d97706;
+      --info: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text: #2d2621;
+      --gray: #78716c;
+      --border: #e5dcce;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.06);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-badge {
+      background: var(--primary);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dash-card {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dash-title {
+      font-size: 0.75rem;
+      color: var(--gray);
+      margin-bottom: 4px;
+    }
+
+    .dash-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .meter-bg {
+      width: 100%;
+      height: 6px;
+      background: #e5dcce;
+      border-radius: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 50%;
+      transition: width 0.3s;
+    }
+
+    .season-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: white;
+    }
+    .spring { background: #ec4899; }
+    .summer { background: #06b6d4; }
+    .autumn { background: #d97706; }
+    .winter { background: #3b82f6; }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      background: none;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--gray);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .form-row label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 90px;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: right;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .unit { font-size: 0.8rem; color: var(--gray); }
+
+    .stock-badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #eee;
+    }
+    .stock-low { background: #fecaca; color: #991b1b; }
+    .stock-ok { background: #dcfce7; color: #166534; }
+
+    .estimate-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .estimate-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .btn-run {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-run:hover { background: var(--primary-light); }
+    .btn-run:active { transform: scale(0.99); }
+
+    .log-panel {
+      background: #1c1917;
+      border-radius: 12px;
+      padding: 14px;
+      height: 460px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-title {
+      color: #a8a29e;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #332d29;
+      padding-bottom: 4px;
+    }
+
+    .log-area {
+      flex: 1;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e7e5e4;
+    }
+
+    .log-entry {
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #292524;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      margin-right: 4px;
+    }
+    .tag-sales { background: #0284c7; color: white; }
+    .tag-warn { background: #d97706; color: white; }
+    .tag-err { background: #dc2626; color: white; }
+    .tag-info { background: #16a34a; color: white; }
+    .tag-settle { background: #9333ea; color: white; }
+
+    .btn-sub {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      background: #f3efe6;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-sub:hover { background: #e5dcce; }
+
+    .report-card {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .report-card-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .report-table th, .report-table td {
+      padding: 5px 4px;
+      text-align: right;
+      border-bottom: 1px solid #eee;
+    }
+
+    .report-table th:first-child, .report-table td:first-child {
+      text-align: left;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .stat-box-lbl { font-size: 0.7rem; color: var(--gray); }
+    .stat-box-val { font-size: 0.95rem; font-weight: bold; color: var(--primary); }
+
+    .rank-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.8rem;
+    }
+    .rank-list li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1>☕ カフェ経営シミュレーション</h1>
+    <div class="header-controls">
+      <button class="btn-sub" onclick="saveGame(true)">💾 セーブ</button>
+      <button class="btn-sub" onclick="loadGame(true)">📂 ロード</button>
+      <button class="btn-sub" onclick="resetGame()" style="color:var(--danger)">🔄 最初から</button>
+      <div class="date-badge" id="date-display">1年目 4月1日 (月)</div>
+    </div>
+  </header>
+
+  <!-- ダッシュボード -->
+  <div class="dashboard">
+    <div class="dash-card">
+      <div class="dash-title">💰 所持金</div>
+      <div class="dash-val" id="funds-display">50,000円</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">🌤️ 季節 / 天気 / 気温</div>
+      <div class="dash-val" id="weather-display">-</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">★ 店舗評判</div>
+      <div class="dash-val" id="rep-display">50 / 100</div>
+      <div class="meter-bg"><div class="meter-fill" id="rep-meter" style="width: 50%;"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">🧹 店舗衛生度</div>
+      <div class="dash-val" id="clean-display">100%</div>
+      <div class="meter-bg"><div class="meter-fill" id="clean-meter" style="width: 100%; background: var(--info);"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">🪑 1日最大受入キャパ</div>
+      <div class="dash-val" id="capa-display">35人 / 日</div>
+      <div style="font-size:0.68rem; color:var(--gray); margin-top:2px;" id="capa-detail">席:48人 | 人手:35人</div>
+    </div>
+  </div>
+
+  <div class="grid-layout">
+    <div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('tab-stock')">📦 在庫・仕入れ</button>
+        <button class="tab-btn" onclick="switchTab('tab-pricing')">💰 価格設定</button>
+        <button class="tab-btn" onclick="switchTab('tab-facility')">🏬 設備・財務</button>
+        <button class="tab-btn" onclick="switchTab('tab-report')">📊 レポート・統計</button>
+      </div>
+
+      <!-- タブ1: 在庫・仕入れ -->
+      <div id="tab-stock" class="tab-content active">
+        <div class="form-row">
+          <div>
+            <label>☕ コーヒー豆 <span id="badge-beans" class="stock-badge">在庫: 0</span></label>
+            <div style="font-size:0.72rem; color:var(--gray);">原価: 80円/杯分</div>
+          </div>
+          <div class="input-group">
+            <input type="number" id="buy-beans" min="0" value="30" oninput="calcEstimate()">
+            <span class="unit">杯</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>🫖 紅茶葉 <span id="badge-tea" class="stock-badge">在庫: 0</span></label>
+            <div style="font-size:0.72rem; color:var(--gray);">原価: 70円/杯分</div>
+          </div>
+          <div class="input-group">
+            <input type="number" id="buy-tea" min="0" value="15" oninput="calcEstimate()">
+            <span class="unit">杯</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>🥛 ミルク・氷 <span id="badge-milk" class="stock-badge">在庫: 0</span></label>
+            <div style="font-size:0.72rem; color:var(--gray);">原価: 40円/杯分</div>
+          </div>
+          <div class="input-group">
+            <input type="number" id="buy-milk" min="0" value="25" oninput="calcEstimate()">
+            <span class="unit">個</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>🍰 フード食材 <span id="badge-food" class="stock-badge">在庫: 0</span></label>
+            <div style="font-size:0.72rem; color:var(--gray);">原価: 200円/食分</div>
+          </div>
+          <div class="input-group">
+            <input type="number" id="buy-food" min="0" value="15" oninput="calcEstimate()">
+            <span class="unit">食</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ2: 価格設定 -->
+      <div id="tab-pricing" class="tab-content">
+        <div class="form-row">
+          <label>☕ ホットコーヒー <span style="font-size:0.72rem; color:var(--gray);">(適正: 400円)</span></label>
+          <div class="input-group"><input type="number" id="p-hot-coffee" value="400"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <label>🧊 アイスコーヒー <span style="font-size:0.72rem; color:var(--gray);">(適正: 450円)</span></label>
+          <div class="input-group"><input type="number" id="p-ice-coffee" value="450"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <label>🫖 ホットティー <span style="font-size:0.72rem; color:var(--gray);">(適正: 400円)</span></label>
+          <div class="input-group"><input type="number" id="p-hot-tea" value="400"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <label>🥤 アイスティー <span style="font-size:0.72rem; color:var(--gray);">(適正: 450円)</span></label>
+          <div class="input-group"><input type="number" id="p-ice-tea" value="450"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <label id="lbl-seasonal">🌸 季節限定ドリンク</label>
+          <div class="input-group"><input type="number" id="p-seasonal" value="650"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <label>🍰 ケーキ・スイーツ <span style="font-size:0.72rem; color:var(--gray);">(適正: 550円)</span></label>
+          <div class="input-group"><input type="number" id="p-sweets" value="550"><span class="unit">円</span></div>
+        </div>
+      </div>
+
+      <!-- タブ3: 設備・財務 -->
+      <div id="tab-facility" class="tab-content">
+        <div class="form-row">
+          <label>📢 本日の宣伝費</label>
+          <div class="input-group"><input type="number" id="ad-spend" value="500" step="500" oninput="calcEstimate()"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>🧹 業者クリーニング費</label>
+            <div style="font-size:0.72rem; color:var(--success);" id="clean-effect-hint">効果: 500円で+25%回復</div>
+          </div>
+          <div class="input-group"><input type="number" id="clean-spend" value="0" step="100" oninput="calcEstimate()"><span class="unit">円</span></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>👨‍🍳 スタッフ人数 <span style="font-size:0.72rem; color:var(--gray);">(2,500円/人)</span></label>
+            <div style="font-size:0.72rem; color:var(--info);">※1人あたり1日35人まで対応</div>
+          </div>
+          <div class="input-group"><input type="number" id="staff-count" min="1" value="1" oninput="calcEstimate(); updateDashboard();"><span class="unit">人</span></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>🪑 客席の増設 <span style="font-size:0.72rem; color:var(--gray);">(20,000円/4席)</span></label>
+            <div style="font-size:0.72rem; color:var(--info);">※1席あたり1日4人収容</div>
+          </div>
+          <button class="btn-sub" onclick="buySeats()">+4席 増設</button>
+        </div>
+        <div class="form-row">
+          <label>🏦 銀行融資 <span style="font-size:0.72rem; color:var(--gray);">(借入残: <span id="debt-val">0</span>円)</span></label>
+          <div>
+            <button class="btn-sub" onclick="takeLoan()">1万借入</button>
+            <button class="btn-sub" onclick="payLoan()">1万返済</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ4: レポート・統計 -->
+      <div id="tab-report" class="tab-content">
+        <div class="report-card">
+          <div class="report-card-title">📅 前日の営業明細 (<span id="yest-date">営業実績なし</span>)</div>
+          <div id="yest-content" style="font-size: 0.8rem; color: var(--gray);">まだ営業データがありません。1日営業を進めてください。</div>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-title">📈 これまでの通算経営統計</div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-box-lbl">累計営業日数</div>
+              <div class="stat-box-val" id="st-days">0 日</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-lbl">累計総売上</div>
+              <div class="stat-box-val" id="st-revenue">0 円</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-lbl">累計提供商品数</div>
+              <div class="stat-box-val" id="st-served">0 点</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-lbl">累計機会損失(帰宅客)</div>
+              <div class="stat-box-val" id="st-turned" style="color:var(--danger)">0 人</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-lbl">最高日売上記録</div>
+              <div class="stat-box-val" id="st-maxrev">0 円</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-lbl">平均日売上</div>
+              <div class="stat-box-val" id="st-avgrev">0 円</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-title">🏆 累計メニュー販売数ランキング</div>
+          <ol class="rank-list" id="rank-list">
+            <li>データなし</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="estimate-box">
+        <span style="font-size: 0.85rem; font-weight: 600;">📋 本日の必要準備金 (概算)</span>
+        <span class="estimate-val" id="estimate-display">0 円</span>
+      </div>
+
+      <button class="btn-run" onclick="runDay()">☕ 本日の営業を開始する</button>
+    </div>
+
+    <div class="log-panel">
+      <div class="log-title">📊 リアルタイム営業結果ログ</div>
+      <div class="log-area" id="log-area">
+        <div class="log-entry"><span class="tag tag-info">開店</span> 1年目 4月1日 カフェグランドオープン！</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SAVE_KEY = "cafe_sim_pro_save";
+
+  let state = {
+    year: 1, month: 4, day: 1, dayOfWeekIdx: 0,
+    funds: 50000, debt: 0, reputation: 50, cleanliness: 100,
+    seats: 12, staff: 1,
+    stock: { beans: 50, tea: 30, milk: 40, food: 30 }
+  };
+
+  let stats = {
+    totalDays: 0, totalRevenue: 0, totalExpenses: 0, totalServed: 0, totalTurnedAway: 0, maxDailyRevenue: 0,
+    itemSales: {
+      hotCoffee: { name: "☕ ホットコーヒー", count: 0, rev: 0 },
+      iceCoffee: { name: "🧊 アイスコーヒー", count: 0, rev: 0 },
+      hotTea: { name: "🫖 ホットティー", count: 0, rev: 0 },
+      iceTea: { name: "🥤 アイスティー", count: 0, rev: 0 },
+      seasonal: { name: "🌸 季節限定ドリンク", count: 0, rev: 0 },
+      sweets: { name: "🍰 ケーキ・スイーツ", count: 0, rev: 0 }
+    }
+  };
+
+  let yesterdayReport = null;
+  const daysOfWeek = ["月", "火", "水", "木", "金", "土", "日"];
+
+  function getSeason(month) {
+    if (month >= 3 && month <= 5) return { name: "春", code: "spring", badge: "spring", seasonalMenu: "🌸 さくらラテ", idealSeasonal: 650, baseTemp: 18 };
+    if (month >= 6 && month <= 8) return { name: "夏", code: "summer", badge: "summer", seasonalMenu: "🍧 マンゴーアイスフラッペ", idealSeasonal: 700, baseTemp: 31 };
+    if (month >= 9 && month <= 11) return { name: "秋", code: "autumn", badge: "autumn", seasonalMenu: "🎃 マロン・スパイスラテ", idealSeasonal: 650, baseTemp: 16 };
+    return { name: "冬", code: "winter", badge: "winter", seasonalMenu: "🍫 濃密ホットショコラ", idealSeasonal: 680, baseTemp: 5 };
+  }
+
+  const weatherTypes = [
+    { name: "☀️ 晴れ", demandMult: 1.1, tempMod: 2 },
+    { name: "☁️ くもり", demandMult: 1.0, tempMod: 0 },
+    { name: "🌧️ 雨", demandMult: 0.75, tempMod: -2 },
+    { name: "🌤️ 快晴", demandMult: 1.25, tempMod: 4 }
+  ];
+
+  let currentWeather = weatherTypes[0];
+  let currentTemp = 18;
+
+  // --- セーブ・ロード処理 ---
+  function saveGame(isManual = false) {
+    const saveData = {
+      state: state,
+      stats: stats,
+      yesterdayReport: yesterdayReport,
+      currentWeather: currentWeather,
+      currentTemp: currentTemp
+    };
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+      if (isManual) {
+        log(`💾 セーブデータを保存しました。`, "info");
+        alert("ゲームをセーブしました！");
+      }
+    } catch (e) {
+      console.error(e);
+      if (isManual) alert("セーブに失敗しました。");
+    }
+  }
+
+  function loadGame(isManual = false) {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) {
+      if (isManual) alert("セーブデータが見つかりません。");
+      return false;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      state = parsed.state;
+      stats = parsed.stats;
+      yesterdayReport = parsed.yesterdayReport;
+      currentWeather = parsed.currentWeather;
+      currentTemp = parsed.currentTemp;
+
+      // スタッフ入力欄の復元
+      document.getElementById("staff-count").value = state.staff;
+
+      updateDashboard();
+      if (isManual) {
+        log(`📂 セーブデータをロードしました。`, "info");
+        alert("ゲームデータを読み込みました！");
+      }
+      return true;
+    } catch (e) {
+      console.error(e);
+      if (isManual) alert("セーブデータの読み込みに失敗しました。");
+      return false;
+    }
+  }
+
+  function resetGame() {
+    if (confirm("本当に最初からやり直しますか？（セーブデータは完全に削除されます）")) {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    }
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  function updateBadge(id, amount) {
+    const el = document.getElementById(id);
+    el.innerText = `在庫: ${amount}`;
+    if (amount <= 10) el.className = "stock-badge stock-low";
+    else el.className = "stock-badge stock-ok";
+  }
+
+  function updateDashboard() {
+    const season = getSeason(state.month);
+    const staffInputVal = Math.max(1, parseInt(document.getElementById("staff-count")?.value) || state.staff);
+
+    const seatCap = state.seats * 4;
+    const staffCap = staffInputVal * 35;
+    const maxCap = Math.min(seatCap, staffCap);
+
+    document.getElementById("date-display").innerText = `${state.year}年目 ${state.month}月${state.day}日 (${daysOfWeek[state.dayOfWeekIdx]})`;
+    document.getElementById("weather-display").innerHTML = `<span class="season-tag ${season.badge}">${season.name}</span> ${currentWeather.name} ${currentTemp}℃`;
+    document.getElementById("funds-display").innerText = `${state.funds.toLocaleString()}円`;
+    document.getElementById("debt-val").innerText = state.debt.toLocaleString();
+    
+    document.getElementById("rep-display").innerText = `${Math.floor(state.reputation)} / 100`;
+    document.getElementById("rep-meter").style.width = `${Math.floor(state.reputation)}%`;
+
+    document.getElementById("clean-display").innerText = `${Math.floor(state.cleanliness)}%`;
+    document.getElementById("clean-meter").style.width = `${Math.floor(state.cleanliness)}%`;
+
+    document.getElementById("capa-display").innerText = `${maxCap}人 / 日`;
+    document.getElementById("capa-detail").innerText = `席限界:${seatCap}人 | 人手限界:${staffCap}人`;
+
+    document.getElementById("lbl-seasonal").innerText = `${season.seasonalMenu} (適正:${season.idealSeasonal}円)`;
+
+    updateBadge("badge-beans", state.stock.beans);
+    updateBadge("badge-tea", state.stock.tea);
+    updateBadge("badge-milk", state.stock.milk);
+    updateBadge("badge-food", state.stock.food);
+
+    calcEstimate();
+    renderReportUI();
+  }
+
+  function calcEstimate() {
+    const buyBeans = Math.max(0, parseInt(document.getElementById("buy-beans").value) || 0);
+    const buyTea = Math.max(0, parseInt(document.getElementById("buy-tea").value) || 0);
+    const buyMilk = Math.max(0, parseInt(document.getElementById("buy-milk").value) || 0);
+    const buyFood = Math.max(0, parseInt(document.getElementById("buy-food").value) || 0);
+
+    const adSpend = Math.max(0, parseInt(document.getElementById("ad-spend").value) || 0);
+    const cleanSpend = Math.max(0, parseInt(document.getElementById("clean-spend").value) || 0);
+    const staffCount = Math.max(1, parseInt(document.getElementById("staff-count").value) || 1);
+
+    const cleanGain = Math.floor(cleanSpend / 20);
+    document.getElementById("clean-effect-hint").innerText = `効果: +${cleanGain}% 回復予定 (スタッフ自動清掃含む)`;
+
+    const total = (buyBeans * 80) + (buyTea * 70) + (buyMilk * 40) + (buyFood * 200) + adSpend + cleanSpend + (staffCount * 2500);
+    document.getElementById("estimate-display").innerText = `${total.toLocaleString()} 円`;
+  }
+
+  function log(msg, tagType = "info") {
+    const logArea = document.getElementById("log-area");
+    const entry = document.createElement("div");
+    entry.className = "log-entry";
+    
+    let tagHtml = "";
+    if (tagType === "sales") tagHtml = `<span class="tag tag-sales">売上</span>`;
+    if (tagType === "warn") tagHtml = `<span class="tag tag-warn">警告</span>`;
+    if (tagType === "err") tagHtml = `<span class="tag tag-err">ボトルネック</span>`;
+    if (tagType === "info") tagHtml = `<span class="tag tag-info">情報</span>`;
+    if (tagType === "settle") tagHtml = `<span class="tag tag-settle">決算</span>`;
+
+    entry.innerHTML = `${tagHtml}${msg}`;
+    logArea.appendChild(entry);
+    logArea.scrollTop = logArea.scrollHeight;
+  }
+
+  function calcPriceFactor(price, ideal) {
+    if (price <= 0) return 0;
+    if (price <= ideal) return 1.0 + (ideal - price) / (ideal * 2.0);
+    const ratio = (price - ideal) / (ideal * 0.3);
+    return 1.0 / (1.0 + Math.pow(ratio, 2.5));
+  }
+
+  function buySeats() {
+    if (state.funds < 20000) { alert("資金が足りません！（20,000円）"); return; }
+    state.funds -= 20000;
+    state.seats += 4;
+    log(`客席を4席増設しました！（現在: ${state.seats}席 / 最大${state.seats*4}人収容）`, "info");
+    updateDashboard();
+  }
+
+  function takeLoan() {
+    state.funds += 10000; state.debt += 10000;
+    log(`銀行から 10,000円 を借入しました。`, "info");
+    updateDashboard();
+  }
+
+  function payLoan() {
+    if (state.debt <= 0) { alert("借入金はありません。"); return; }
+    if (state.funds < 10000) { alert("返済金が足りません。"); return; }
+    state.funds -= 10000; state.debt -= 10000;
+    log(`借入金 10,000円 を返済しました。`, "info");
+    updateDashboard();
+  }
+
+  function runDay() {
+    const buyBeans = Math.max(0, parseInt(document.getElementById("buy-beans").value) || 0);
+    const buyTea = Math.max(0, parseInt(document.getElementById("buy-tea").value) || 0);
+    const buyMilk = Math.max(0, parseInt(document.getElementById("buy-milk").value) || 0);
+    const buyFood = Math.max(0, parseInt(document.getElementById("buy-food").value) || 0);
+
+    const pHotCoffee = Math.max(1, parseInt(document.getElementById("p-hot-coffee").value) || 0);
+    const pIceCoffee = Math.max(1, parseInt(document.getElementById("p-ice-coffee").value) || 0);
+    const pHotTea = Math.max(1, parseInt(document.getElementById("p-hot-tea").value) || 0);
+    const pIceTea = Math.max(1, parseInt(document.getElementById("p-ice-tea").value) || 0);
+    const pSeasonal = Math.max(1, parseInt(document.getElementById("p-seasonal").value) || 0);
+    const pSweets = Math.max(1, parseInt(document.getElementById("p-sweets").value) || 0);
+
+    const adSpend = Math.max(0, parseInt(document.getElementById("ad-spend").value) || 0);
+    const cleanSpend = Math.max(0, parseInt(document.getElementById("clean-spend").value) || 0);
+    const staffCount = Math.max(1, parseInt(document.getElementById("staff-count").value) || 1);
+
+    const upfront = (buyBeans * 80) + (buyTea * 70) + (buyMilk * 40) + (buyFood * 200) + adSpend + cleanSpend + (staffCount * 2500);
+
+    if (upfront > state.funds) {
+      alert(`準備金が不足しています！（必要: ${upfront.toLocaleString()}円）`);
+      return;
+    }
+
+    state.funds -= upfront;
+    state.stock.beans += buyBeans;
+    state.stock.tea += buyTea;
+    state.stock.milk += buyMilk;
+    state.stock.food += buyFood;
+    state.staff = staffCount;
+
+    const cleanBonus = Math.floor(cleanSpend / 20) + (staffCount * 3);
+    state.cleanliness = Math.min(100, state.cleanliness + cleanBonus);
+
+    if (cleanSpend >= 1000) state.reputation = Math.min(100, state.reputation + 1);
+
+    let hotMult = 1.0, iceMult = 1.0;
+    if (currentTemp < 15) {
+      hotMult = 1.8 + (15 - currentTemp) * 0.05;
+      iceMult = Math.max(0.2, 0.6 - (15 - currentTemp) * 0.04);
+    } else if (currentTemp > 25) {
+      iceMult = 1.8 + (currentTemp - 25) * 0.06;
+      hotMult = Math.max(0.15, 0.5 - (currentTemp - 25) * 0.04);
+    }
+
+    const isWeekend = (state.dayOfWeekIdx === 5 || state.dayOfWeekIdx === 6);
+    const season = getSeason(state.month);
+    const baseDemand = (state.reputation * 0.5 + (adSpend / 120)) * (state.cleanliness / 100) * currentWeather.demandMult * (isWeekend ? 1.4 : 1.0);
+
+    let dHotCoffee = Math.floor(baseDemand * 0.5 * calcPriceFactor(pHotCoffee, 400) * hotMult);
+    let dIceCoffee = Math.floor(baseDemand * 0.5 * calcPriceFactor(pIceCoffee, 450) * iceMult);
+    let dHotTea = Math.floor(baseDemand * 0.3 * calcPriceFactor(pHotTea, 400) * hotMult);
+    let dIceTea = Math.floor(baseDemand * 0.3 * calcPriceFactor(pIceTea, 450) * iceMult);
+    let dSeasonal = Math.floor(baseDemand * 0.4 * calcPriceFactor(pSeasonal, season.idealSeasonal) * (season.code === 'summer' ? iceMult : hotMult));
+    let dSweets = Math.floor(baseDemand * 0.45 * calcPriceFactor(pSweets, 550) * (isWeekend ? 1.3 : 1.0));
+
+    // --- キャパシティ分析 ---
+    const seatCapacity = state.seats * 4;
+    const staffCapacity = state.staff * 35;
+    const maxCapacity = Math.min(seatCapacity, staffCapacity);
+    const totalDemand = dHotCoffee + dIceCoffee + dHotTea + dIceTea + dSeasonal + dSweets;
+
+    let serveRatio = 1.0, turnedAway = 0;
+    if (totalDemand > maxCapacity) {
+      turnedAway = totalDemand - maxCapacity;
+      serveRatio = maxCapacity / totalDemand;
+    }
+
+    let sHotCoffee = Math.min(Math.floor(dHotCoffee * serveRatio), state.stock.beans); state.stock.beans -= sHotCoffee;
+    let sIceCoffee = Math.min(Math.floor(dIceCoffee * serveRatio), state.stock.beans, state.stock.milk); state.stock.beans -= sIceCoffee; state.stock.milk -= sIceCoffee;
+    let sHotTea = Math.min(Math.floor(dHotTea * serveRatio), state.stock.tea); state.stock.tea -= sHotTea;
+    let sIceTea = Math.min(Math.floor(dIceTea * serveRatio), state.stock.tea, state.stock.milk); state.stock.tea -= sIceTea; state.stock.milk -= sIceTea;
+    let sSeasonal = Math.min(Math.floor(dSeasonal * serveRatio), state.stock.beans, state.stock.milk); state.stock.beans -= sSeasonal; state.stock.milk -= sSeasonal;
+    let sSweets = Math.min(Math.floor(dSweets * serveRatio), state.stock.food); state.stock.food -= sSweets;
+
+    const revenue = (sHotCoffee * pHotCoffee) + (sIceCoffee * pIceCoffee) + (sHotTea * pHotTea) + (sIceTea * pIceTea) + (sSeasonal * pSeasonal) + (sSweets * pSweets);
+    state.funds += revenue;
+
+    const totalServedToday = sHotCoffee + sIceCoffee + sHotTea + sIceTea + sSeasonal + sSweets;
+    const dirtAmount = Math.max(3, Math.floor(totalServedToday / 10));
+    state.cleanliness = Math.max(10, state.cleanliness - dirtAmount);
+
+    let bottleneckReason = "なし";
+    if (turnedAway > 0) {
+      if (seatCapacity < staffCapacity) {
+        bottleneckReason = `客席不足（上限${seatCapacity}人）`;
+      } else if (staffCapacity < seatCapacity) {
+        bottleneckReason = `スタッフ不足（ワンオペ限界${staffCapacity}人）`;
+      } else {
+        bottleneckReason = `席数・人手ともに限界（${maxCapacity}人）`;
+      }
+    }
+
+    yesterdayReport = {
+      date: `${state.month}月${state.day}日 (${daysOfWeek[state.dayOfWeekIdx]})`,
+      items: [
+        { name: "☕ ホットコーヒー", count: sHotCoffee, price: pHotCoffee, rev: sHotCoffee * pHotCoffee },
+        { name: "🧊 アイスコーヒー", count: sIceCoffee, price: pIceCoffee, rev: sIceCoffee * pIceCoffee },
+        { name: "🫖 ホットティー", count: sHotTea, price: pHotTea, rev: sHotTea * pHotTea },
+        { name: "🥤 アイスティー", count: sIceTea, price: pIceTea, rev: sIceTea * pIceTea },
+        { name: season.seasonalMenu, count: sSeasonal, price: pSeasonal, rev: sSeasonal * pSeasonal },
+        { name: "🍰 ケーキ・スイーツ", count: sSweets, price: pSweets, rev: sSweets * pSweets }
+      ],
+      totalServed: totalServedToday,
+      turnedAway: turnedAway,
+      bottleneckReason: bottleneckReason,
+      seatCap: seatCapacity,
+      staffCap: staffCapacity,
+      revenue: revenue,
+      cost: upfront,
+      profit: revenue - upfront
+    };
+
+    stats.totalDays++;
+    stats.totalRevenue += revenue;
+    stats.totalExpenses += upfront;
+    stats.totalServed += totalServedToday;
+    stats.totalTurnedAway += turnedAway;
+    if (revenue > stats.maxDailyRevenue) stats.maxDailyRevenue = revenue;
+
+    stats.itemSales.hotCoffee.count += sHotCoffee; stats.itemSales.hotCoffee.rev += sHotCoffee * pHotCoffee;
+    stats.itemSales.iceCoffee.count += sIceCoffee; stats.itemSales.iceCoffee.rev += sIceCoffee * pIceCoffee;
+    stats.itemSales.hotTea.count += sHotTea; stats.itemSales.hotTea.rev += sHotTea * pHotTea;
+    stats.itemSales.iceTea.count += sIceTea; stats.itemSales.iceTea.rev += sIceTea * pIceTea;
+    stats.itemSales.seasonal.count += sSeasonal; stats.itemSales.seasonal.rev += sSeasonal * pSeasonal;
+    stats.itemSales.sweets.count += sSweets; stats.itemSales.sweets.rev += sSweets * pSweets;
+
+    log(`【${state.month}/${state.day} 営業】 売上: +${revenue.toLocaleString()}円 (${totalServedToday}点販売)`, "sales");
+
+    if (turnedAway > 0) {
+      if (seatCapacity < staffCapacity) {
+        log(`🪑 客席不足（上限${seatCapacity}人）により ${turnedAway}名 が入れませんでした！【対策: 客席増設】`, "err");
+      } else if (staffCapacity < seatCapacity) {
+        log(`👨‍🍳 スタッフ不足（回せる限界${staffCapacity}人）により ${turnedAway}名 が帰宅しました！【対策: スタッフ増員】`, "err");
+      } else {
+        log(`🪑👨‍🍳 席数・人手の両方が限界（${maxCapacity}人）に達し ${turnedAway}名 が帰宅しました！`, "err");
+      }
+      state.reputation = Math.max(10, state.reputation - Math.min(8, Math.ceil(turnedAway / 3)));
+    } else {
+      state.reputation = Math.min(100, state.reputation + 0.5);
+    }
+
+    advanceCalendar();
+    saveGame(false); // 営業終了時にオートセーブ
+    updateDashboard();
+  }
+
+  function advanceCalendar() {
+    state.day++;
+    state.dayOfWeekIdx = (state.dayOfWeekIdx + 1) % 7;
+
+    if (state.day > 30) {
+      state.day = 1;
+      state.month++;
+      if (state.month > 12) { state.month = 1; state.year++; }
+      runMonthlySettlement();
+    }
+
+    const season = getSeason(state.month);
+    currentWeather = weatherTypes[Math.floor(Math.random() * weatherTypes.length)];
+    currentTemp = season.baseTemp + currentWeather.tempMod + Math.floor(Math.random() * 7 - 3);
+  }
+
+  function runMonthlySettlement() {
+    const monthlyRent = 25000;
+    const loanInterest = Math.floor(state.debt * 0.03);
+    state.funds -= (monthlyRent + loanInterest);
+    stats.totalExpenses += (monthlyRent + loanInterest);
+
+    log(`【月末決算】 家賃: -25,000円 / 利息: -${loanInterest.toLocaleString()}円`, "settle");
+
+    if (state.funds < 0) {
+      log(`資金ショートにより倒産しました... GAME OVER`, "err");
+      alert("倒産しました。ページをリロードしてやり直してください。");
+      document.querySelector(".btn-run").disabled = true;
+    }
+  }
+
+  function renderReportUI() {
+    if (yesterdayReport) {
+      document.getElementById("yest-date").innerText = yesterdayReport.date;
+      let html = `
+        <div style="font-size:0.75rem; background:#eee; padding:6px 10px; border-radius:6px; margin-bottom:8px;">
+          <strong>キャパシティ能力:</strong> 客席限界 ${yesterdayReport.seatCap}人 | スタッフ限界 ${yesterdayReport.staffCap}人<br>
+          ${yesterdayReport.turnedAway > 0 
+            ? `<span style="color:var(--danger); font-weight:bold;">⚠️ 機会損失: ${yesterdayReport.turnedAway}名帰宅 (原因: ${yesterdayReport.bottleneckReason})</span>`
+            : `<span style="color:var(--success); font-weight:bold;">✅ 機会損失なし (全員対応できました)</span>`}
+        </div>
+        <table class="report-table">
+          <thead>
+            <tr><th>メニュー</th><th>単価</th><th>数量</th><th>小計</th></tr>
+          </thead>
+          <tbody>
+      `;
+      yesterdayReport.items.forEach(item => {
+        html += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.price.toLocaleString()}円</td>
+            <td>${item.count}</td>
+            <td>${item.rev.toLocaleString()}円</td>
+          </tr>
+        `;
+      });
+      html += `
+          </tbody>
+        </table>
+        <div style="margin-top:8px; display:flex; justify-content:space-between; font-weight:bold;">
+          <span>売上合計: ${yesterdayReport.revenue.toLocaleString()}円</span>
+          <span style="color:${yesterdayReport.profit >= 0 ? 'var(--success)' : 'var(--danger)'}">
+            純利益: ${yesterdayReport.profit.toLocaleString()}円
+          </span>
+        </div>
+      `;
+      document.getElementById("yest-content").innerHTML = html;
+    }
+
+    document.getElementById("st-days").innerText = `${stats.totalDays} 日`;
+    document.getElementById("st-revenue").innerText = `${stats.totalRevenue.toLocaleString()} 円`;
+    document.getElementById("st-served").innerText = `${stats.totalServed} 点`;
+    document.getElementById("st-turned").innerText = `${stats.totalTurnedAway} 人`;
+    document.getElementById("st-maxrev").innerText = `${stats.maxDailyRevenue.toLocaleString()} 円`;
+    
+    const avg = stats.totalDays > 0 ? Math.floor(stats.totalRevenue / stats.totalDays) : 0;
+    document.getElementById("st-avgrev").innerText = `${avg.toLocaleString()} 円`;
+
+    const sorted = Object.values(stats.itemSales).sort((a, b) => b.count - a.count);
+    let rankHtml = "";
+    sorted.forEach((item) => {
+      rankHtml += `<li><strong>${item.name}</strong>: ${item.count}杯/個 (${item.rev.toLocaleString()}円)</li>`;
+    });
+    document.getElementById("rank-list").innerHTML = rankHtml || "<li>データなし</li>";
+  }
+
+  // --- 初期化処理 ---
+  if (localStorage.getItem(SAVE_KEY)) {
+    loadGame(false);
+    log(`📂 以前のセーブデータを自動読み込みしました。`, "info");
+  } else {
+    updateDashboard();
+  }
+</script>
+
+</body>
+</html>
