@@ -21,12 +21,18 @@
 
     * { box-sizing: border-box; }
 
+    /* 横スクロールを画面全体で強制遮断 */
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 12px;
+      padding: 10px 8px;
       display: flex;
       justify-content: center;
       -webkit-tap-highlight-color: transparent;
@@ -36,8 +42,8 @@
       width: 100%;
       max-width: 920px;
       background: var(--card-bg);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 16px 12px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.06);
     }
 
@@ -47,72 +53,74 @@
       align-items: center;
       border-bottom: 2px solid var(--border);
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     h1 {
       margin: 0;
       color: var(--primary);
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .header-controls {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      width: 100%;
     }
 
     .date-badge {
       background: var(--primary);
       color: white;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 20px;
       font-weight: bold;
-      font-size: 0.85rem;
-      white-space: nowrap;
+      font-size: 0.82rem;
+      text-align: center;
+      flex: 1;
     }
 
     .dashboard {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .dash-card {
       background: #faf7f2;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
     .dash-title {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--gray);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .dash-val {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: var(--primary);
+      word-break: break-all;
     }
 
     .meter-bg {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: #e5dcce;
       border-radius: 3px;
-      margin-top: 6px;
+      margin-top: 4px;
       overflow: hidden;
     }
     .meter-fill {
@@ -124,9 +132,9 @@
 
     .season-tag {
       display: inline-block;
-      padding: 2px 6px;
-      border-radius: 8px;
-      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 0.68rem;
       font-weight: bold;
       color: white;
     }
@@ -138,36 +146,34 @@
     .grid-layout {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
-      gap: 20px;
+      gap: 16px;
     }
 
+    /* タブをスクロール不使用のグリッド化 */
     .tab-nav {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      border-bottom: 2px solid var(--border);
-      margin-bottom: 14px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 2px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
-      padding: 8px 12px;
-      background: none;
-      border: none;
-      font-size: 0.85rem;
+      padding: 8px 2px;
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.75rem;
       font-weight: bold;
       color: var(--gray);
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      text-align: center;
+      transition: all 0.2s;
     }
 
     .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
     }
 
     .tab-content { display: none; }
@@ -177,39 +183,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0;
+      padding: 8px 0;
       border-bottom: 1px dashed var(--border);
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .form-row label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
+      flex: 1;
+      min-width: 140px;
     }
 
     .input-group {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 4px;
+      margin-left: auto;
     }
 
-    /* iOSズーム防止のためfont-sizeは16px指定 */
     input[type="number"] {
-      width: 80px;
-      padding: 6px 8px;
+      width: 75px;
+      padding: 6px;
       border: 1px solid #ccc;
       border-radius: 6px;
       text-align: right;
-      font-size: 16px;
+      font-size: 16px; /* iOS自動ズーム防止 */
       font-weight: 600;
     }
 
-    .unit { font-size: 0.8rem; color: var(--gray); }
+    .unit { font-size: 0.78rem; color: var(--gray); }
 
     .stock-badge {
-      font-size: 0.7rem;
-      padding: 2px 6px;
+      font-size: 0.68rem;
+      padding: 2px 5px;
       border-radius: 4px;
       background: #eee;
     }
@@ -220,15 +228,15 @@
       background: #fffbeb;
       border: 1px solid #fde68a;
       border-radius: 10px;
-      padding: 12px;
-      margin-top: 14px;
+      padding: 10px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .estimate-val {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--accent);
     }
@@ -240,10 +248,10 @@
       color: white;
       border: none;
       border-radius: 10px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 10px;
       transition: background 0.2s, transform 0.1s;
     }
 
@@ -253,17 +261,17 @@
     .log-panel {
       background: #1c1917;
       border-radius: 12px;
-      padding: 12px;
-      height: 460px;
+      padding: 10px;
+      height: 420px;
       display: flex;
       flex-direction: column;
     }
 
     .log-title {
       color: #a8a29e;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: bold;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       border-bottom: 1px solid #332d29;
       padding-bottom: 4px;
     }
@@ -272,9 +280,10 @@
       flex: 1;
       overflow-y: auto;
       font-family: monospace;
-      font-size: 0.8rem;
-      line-height: 1.5;
+      font-size: 0.78rem;
+      line-height: 1.45;
       color: #e7e5e4;
+      word-break: break-all;
     }
 
     .log-entry {
@@ -285,9 +294,9 @@
 
     .tag {
       display: inline-block;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 3px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: bold;
       margin-right: 4px;
     }
@@ -298,14 +307,15 @@
     .tag-settle { background: #9333ea; color: white; }
 
     .btn-sub {
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 6px 8px;
+      font-size: 0.75rem;
       background: #f3efe6;
       border: 1px solid #ccc;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      white-space: nowrap;
+      text-align: center;
+      flex: 1;
     }
     .btn-sub:hover { background: #e5dcce; }
 
@@ -313,15 +323,15 @@
       background: #faf7f2;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
     }
 
     .report-card-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: bold;
       color: var(--primary);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 4px;
     }
@@ -329,11 +339,11 @@
     .report-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
     }
 
     .report-table th, .report-table td {
-      padding: 5px 3px;
+      padding: 4px 2px;
       text-align: right;
       border-bottom: 1px solid #eee;
     }
@@ -345,78 +355,57 @@
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
 
     .stat-box {
       background: white;
       border: 1px solid var(--border);
-      padding: 8px;
+      padding: 6px;
       border-radius: 6px;
     }
 
-    .stat-box-lbl { font-size: 0.68rem; color: var(--gray); }
-    .stat-box-val { font-size: 0.9rem; font-weight: bold; color: var(--primary); }
+    .stat-box-lbl { font-size: 0.65rem; color: var(--gray); }
+    .stat-box-val { font-size: 0.85rem; font-weight: bold; color: var(--primary); }
 
     .rank-list {
       margin: 0;
-      padding-left: 18px;
-      font-size: 0.78rem;
+      padding-left: 16px;
+      font-size: 0.75rem;
     }
-    .rank-list li { margin-bottom: 4px; }
+    .rank-list li { margin-bottom: 3px; }
 
-    /* --- スマホ専用レスポンシブスタイル --- */
+    /* スマホ画面向けの最適化 */
     @media (max-width: 680px) {
-      body { padding: 6px; }
-      .app-container { padding: 14px 10px; border-radius: 14px; }
-
-      header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-
-      h1 { font-size: 1.2rem; justify-content: center; }
-
       .header-controls {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        gap: 4px;
       }
 
       .date-badge {
         grid-column: span 3;
-        text-align: center;
-        margin-bottom: 2px;
-      }
-
-      .btn-sub {
-        padding: 8px 4px;
-        text-align: center;
-        font-size: 0.75rem;
       }
 
       .dashboard {
         grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
       }
 
       .dash-card:last-child {
         grid-column: span 2;
       }
 
+      .tab-nav {
+        grid-template-columns: repeat(2, 1fr); /* スマホは2列×2行ボタン */
+      }
+
       .grid-layout {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 12px;
       }
 
       .log-panel {
-        height: 260px; /* スマホではログの高さを抑えてスクロールしやすく */
-      }
-
-      .btn-run {
-        padding: 16px;
-        font-size: 1.1rem;
+        height: 220px; /* スクロールしやすさを最優先 */
       }
     }
   </style>
@@ -457,7 +446,7 @@
     <div class="dash-card">
       <div class="dash-title">🪑 1日最大受入キャパ</div>
       <div class="dash-val" id="capa-display">35人 / 日</div>
-      <div style="font-size:0.68rem; color:var(--gray); margin-top:2px;" id="capa-detail">席:48人 | 人手:35人</div>
+      <div style="font-size:0.65rem; color:var(--gray); margin-top:2px;" id="capa-detail">席:48人 | 人手:35人</div>
     </div>
   </div>
 
@@ -467,7 +456,7 @@
         <button class="tab-btn active" onclick="switchTab('tab-stock')">📦 在庫・仕入れ</button>
         <button class="tab-btn" onclick="switchTab('tab-pricing')">💰 価格設定</button>
         <button class="tab-btn" onclick="switchTab('tab-facility')">🏬 設備・財務</button>
-        <button class="tab-btn" onclick="switchTab('tab-report')">📊 レポート・統計</button>
+        <button class="tab-btn" onclick="switchTab('tab-report')">📊 レポート</button>
       </div>
 
       <!-- タブ1: 在庫・仕入れ -->
@@ -475,7 +464,7 @@
         <div class="form-row">
           <div>
             <label>☕ コーヒー豆 <span id="badge-beans" class="stock-badge">在庫: 0</span></label>
-            <div style="font-size:0.72rem; color:var(--gray);">原価: 80円/杯分</div>
+            <div style="font-size:0.68rem; color:var(--gray);">原価: 80円/杯分</div>
           </div>
           <div class="input-group">
             <input type="number" id="buy-beans" min="0" value="30" oninput="calcEstimate()">
@@ -486,7 +475,7 @@
         <div class="form-row">
           <div>
             <label>🫖 紅茶葉 <span id="badge-tea" class="stock-badge">在庫: 0</span></label>
-            <div style="font-size:0.72rem; color:var(--gray);">原価: 70円/杯分</div>
+            <div style="font-size:0.68rem; color:var(--gray);">原価: 70円/杯分</div>
           </div>
           <div class="input-group">
             <input type="number" id="buy-tea" min="0" value="15" oninput="calcEstimate()">
@@ -497,7 +486,7 @@
         <div class="form-row">
           <div>
             <label>🥛 ミルク・氷 <span id="badge-milk" class="stock-badge">在庫: 0</span></label>
-            <div style="font-size:0.72rem; color:var(--gray);">原価: 40円/杯分</div>
+            <div style="font-size:0.68rem; color:var(--gray);">原価: 40円/杯分</div>
           </div>
           <div class="input-group">
             <input type="number" id="buy-milk" min="0" value="25" oninput="calcEstimate()">
@@ -508,7 +497,7 @@
         <div class="form-row">
           <div>
             <label>🍰 フード食材 <span id="badge-food" class="stock-badge">在庫: 0</span></label>
-            <div style="font-size:0.72rem; color:var(--gray);">原価: 200円/食分</div>
+            <div style="font-size:0.68rem; color:var(--gray);">原価: 200円/食分</div>
           </div>
           <div class="input-group">
             <input type="number" id="buy-food" min="0" value="15" oninput="calcEstimate()">
@@ -520,27 +509,27 @@
       <!-- タブ2: 価格設定 -->
       <div id="tab-pricing" class="tab-content">
         <div class="form-row">
-          <label>☕ ホットコーヒー <span style="font-size:0.72rem; color:var(--gray);">(適正: 400円)</span></label>
+          <label>☕ ホットコーヒー <span style="font-size:0.68rem; color:var(--gray);">(適正:400)</span></label>
           <div class="input-group"><input type="number" id="p-hot-coffee" value="400"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
-          <label>🧊 アイスコーヒー <span style="font-size:0.72rem; color:var(--gray);">(適正: 450円)</span></label>
+          <label>🧊 アイスコーヒー <span style="font-size:0.68rem; color:var(--gray);">(適正:450)</span></label>
           <div class="input-group"><input type="number" id="p-ice-coffee" value="450"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
-          <label>🫖 ホットティー <span style="font-size:0.72rem; color:var(--gray);">(適正: 400円)</span></label>
+          <label>🫖 ホットティー <span style="font-size:0.68rem; color:var(--gray);">(適正:400)</span></label>
           <div class="input-group"><input type="number" id="p-hot-tea" value="400"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
-          <label>🥤 アイスティー <span style="font-size:0.72rem; color:var(--gray);">(適正: 450円)</span></label>
+          <label>🥤 アイスティー <span style="font-size:0.68rem; color:var(--gray);">(適正:450)</span></label>
           <div class="input-group"><input type="number" id="p-ice-tea" value="450"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
-          <label id="lbl-seasonal">🌸 季節限定ドリンク</label>
+          <label id="lbl-seasonal">🌸 季節限定</label>
           <div class="input-group"><input type="number" id="p-seasonal" value="650"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
-          <label>🍰 ケーキ・スイーツ <span style="font-size:0.72rem; color:var(--gray);">(適正: 550円)</span></label>
+          <label>🍰 スイーツ <span style="font-size:0.68rem; color:var(--gray);">(適正:550)</span></label>
           <div class="input-group"><input type="number" id="p-sweets" value="550"><span class="unit">円</span></div>
         </div>
       </div>
@@ -548,32 +537,32 @@
       <!-- タブ3: 設備・財務 -->
       <div id="tab-facility" class="tab-content">
         <div class="form-row">
-          <label>📢 本日の宣伝費</label>
+          <label>📢 宣伝費</label>
           <div class="input-group"><input type="number" id="ad-spend" value="500" step="500" oninput="calcEstimate()"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
           <div>
-            <label>🧹 業者クリーニング費</label>
-            <div style="font-size:0.72rem; color:var(--success);" id="clean-effect-hint">効果: 500円で+25%回復</div>
+            <label>🧹 クリーニング費</label>
+            <div style="font-size:0.68rem; color:var(--success);" id="clean-effect-hint">効果: +25%回復</div>
           </div>
           <div class="input-group"><input type="number" id="clean-spend" value="0" step="100" oninput="calcEstimate()"><span class="unit">円</span></div>
         </div>
         <div class="form-row">
           <div>
-            <label>👨‍🍳 スタッフ人数 <span style="font-size:0.72rem; color:var(--gray);">(2,500円/人)</span></label>
-            <div style="font-size:0.72rem; color:var(--info);">※1人あたり1日35人まで対応</div>
+            <label>👨‍🍳 スタッフ人数 <span style="font-size:0.68rem; color:var(--gray);">(2,500円/人)</span></label>
+            <div style="font-size:0.68rem; color:var(--info);">※1人あたり35人/日</div>
           </div>
           <div class="input-group"><input type="number" id="staff-count" min="1" value="1" oninput="calcEstimate(); updateDashboard();"><span class="unit">人</span></div>
         </div>
         <div class="form-row">
           <div>
-            <label>🪑 客席の増設 <span style="font-size:0.72rem; color:var(--gray);">(20,000円/4席)</span></label>
-            <div style="font-size:0.72rem; color:var(--info);">※1席あたり1日4人収容</div>
+            <label>🪑 客席の増設 <span style="font-size:0.68rem; color:var(--gray);">(2万円/4席)</span></label>
+            <div style="font-size:0.68rem; color:var(--info);">※1席あたり4人/日</div>
           </div>
-          <button class="btn-sub" onclick="buySeats()">+4席 増設</button>
+          <button class="btn-sub" style="flex:0;" onclick="buySeats()">+4席 増設</button>
         </div>
         <div class="form-row">
-          <label>🏦 銀行融資 <span style="font-size:0.72rem; color:var(--gray);">(借入: <span id="debt-val">0</span>円)</span></label>
+          <label>🏦 銀行融資 <span style="font-size:0.68rem; color:var(--gray);">(借入:<span id="debt-val">0</span>円)</span></label>
           <div style="display:flex; gap:4px;">
             <button class="btn-sub" onclick="takeLoan()">1万借入</button>
             <button class="btn-sub" onclick="payLoan()">1万返済</button>
@@ -584,31 +573,31 @@
       <!-- タブ4: レポート・統計 -->
       <div id="tab-report" class="tab-content">
         <div class="report-card">
-          <div class="report-card-title">📅 前日の営業明細 (<span id="yest-date">営業実績なし</span>)</div>
-          <div id="yest-content" style="font-size: 0.8rem; color: var(--gray);">まだ営業データがありません。1日営業を進めてください。</div>
+          <div class="report-card-title">📅 前日の営業明細 (<span id="yest-date">実績なし</span>)</div>
+          <div id="yest-content" style="font-size: 0.78rem; color: var(--gray);">まだデータがありません。</div>
         </div>
 
         <div class="report-card">
-          <div class="report-card-title">📈 これまでの通算経営統計</div>
+          <div class="report-card-title">📈 累計経営統計</div>
           <div class="stat-grid">
             <div class="stat-box">
-              <div class="stat-box-lbl">累計営業日数</div>
+              <div class="stat-box-lbl">累計日数</div>
               <div class="stat-box-val" id="st-days">0 日</div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-lbl">累計総売上</div>
+              <div class="stat-box-lbl">累計売上</div>
               <div class="stat-box-val" id="st-revenue">0 円</div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-lbl">累計提供商品数</div>
+              <div class="stat-box-lbl">提供点数</div>
               <div class="stat-box-val" id="st-served">0 点</div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-lbl">累計機会損失(帰宅客)</div>
+              <div class="stat-box-lbl">帰宅客</div>
               <div class="stat-box-val" id="st-turned" style="color:var(--danger)">0 人</div>
             </div>
             <div class="stat-box">
-              <div class="stat-box-lbl">最高日売上記録</div>
+              <div class="stat-box-lbl">最高日売上</div>
               <div class="stat-box-val" id="st-maxrev">0 円</div>
             </div>
             <div class="stat-box">
@@ -619,7 +608,7 @@
         </div>
 
         <div class="report-card">
-          <div class="report-card-title">🏆 累計メニュー販売数ランキング</div>
+          <div class="report-card-title">🏆 販売ランキング</div>
           <ol class="rank-list" id="rank-list">
             <li>データなし</li>
           </ol>
@@ -627,7 +616,7 @@
       </div>
 
       <div class="estimate-box">
-        <span style="font-size: 0.82rem; font-weight: 600;">📋 本日の必要準備金</span>
+        <span style="font-size: 0.8rem; font-weight: 600;">📋 本日の必要準備金</span>
         <span class="estimate-val" id="estimate-display">0 円</span>
       </div>
 
@@ -661,7 +650,7 @@
       hotTea: { name: "🫖 ホットティー", count: 0, rev: 0 },
       iceTea: { name: "🥤 アイスティー", count: 0, rev: 0 },
       seasonal: { name: "🌸 季節限定ドリンク", count: 0, rev: 0 },
-      sweets: { name: "🍰 ケーキ・スイーツ", count: 0, rev: 0 }
+      sweets: { name: "🍰 スイーツ", count: 0, rev: 0 }
     }
   };
 
@@ -670,9 +659,9 @@
 
   function getSeason(month) {
     if (month >= 3 && month <= 5) return { name: "春", code: "spring", badge: "spring", seasonalMenu: "🌸 さくらラテ", idealSeasonal: 650, baseTemp: 18 };
-    if (month >= 6 && month <= 8) return { name: "夏", code: "summer", badge: "summer", seasonalMenu: "🍧 マンゴーアイスフラッペ", idealSeasonal: 700, baseTemp: 31 };
-    if (month >= 9 && month <= 11) return { name: "秋", code: "autumn", badge: "autumn", seasonalMenu: "🎃 マロン・スパイスラテ", idealSeasonal: 650, baseTemp: 16 };
-    return { name: "冬", code: "winter", badge: "winter", seasonalMenu: "🍫 濃密ホットショコラ", idealSeasonal: 680, baseTemp: 5 };
+    if (month >= 6 && month <= 8) return { name: "夏", code: "summer", badge: "summer", seasonalMenu: "🍧 マンゴーアイス", idealSeasonal: 700, baseTemp: 31 };
+    if (month >= 9 && month <= 11) return { name: "秋", code: "autumn", badge: "autumn", seasonalMenu: "🎃 マロンスパイス", idealSeasonal: 650, baseTemp: 16 };
+    return { name: "冬", code: "winter", badge: "winter", seasonalMenu: "🍫 ショコラ", idealSeasonal: 680, baseTemp: 5 };
   }
 
   const weatherTypes = [
@@ -735,7 +724,7 @@
   }
 
   function resetGame() {
-    if (confirm("本当に最初からやり直しますか？（セーブデータは完全に削除されます）")) {
+    if (confirm("本当に最初からやり直しますか？（セーブデータは消去されます）")) {
       localStorage.removeItem(SAVE_KEY);
       location.reload();
     }
@@ -751,7 +740,7 @@
 
   function updateBadge(id, amount) {
     const el = document.getElementById(id);
-    el.innerText = `在庫: ${amount}`;
+    el.innerText = `在庫:${amount}`;
     if (amount <= 10) el.className = "stock-badge stock-low";
     else el.className = "stock-badge stock-ok";
   }
@@ -800,7 +789,7 @@
     const staffCount = Math.max(1, parseInt(document.getElementById("staff-count").value) || 1);
 
     const cleanGain = Math.floor(cleanSpend / 20);
-    document.getElementById("clean-effect-hint").innerText = `効果: +${cleanGain}% 回復予定 (スタッフ自動清掃含む)`;
+    document.getElementById("clean-effect-hint").innerText = `効果: +${cleanGain}%回復`;
 
     const total = (buyBeans * 80) + (buyTea * 70) + (buyMilk * 40) + (buyFood * 200) + adSpend + cleanSpend + (staffCount * 2500);
     document.getElementById("estimate-display").innerText = `${total.toLocaleString()} 円`;
@@ -938,7 +927,7 @@
       if (seatCapacity < staffCapacity) {
         bottleneckReason = `客席不足（上限${seatCapacity}人）`;
       } else if (staffCapacity < seatCapacity) {
-        bottleneckReason = `スタッフ不足（ワンオペ限界${staffCapacity}人）`;
+        bottleneckReason = `スタッフ不足（限界${staffCapacity}人）`;
       } else {
         bottleneckReason = `席数・人手ともに限界（${maxCapacity}人）`;
       }
@@ -952,7 +941,7 @@
         { name: "🫖 ホットティー", count: sHotTea, price: pHotTea, rev: sHotTea * pHotTea },
         { name: "🥤 アイスティー", count: sIceTea, price: pIceTea, rev: sIceTea * pIceTea },
         { name: season.seasonalMenu, count: sSeasonal, price: pSeasonal, rev: sSeasonal * pSeasonal },
-        { name: "🍰 ケーキ・スイーツ", count: sSweets, price: pSweets, rev: sSweets * pSweets }
+        { name: "🍰 スイーツ", count: sSweets, price: pSweets, rev: sSweets * pSweets }
       ],
       totalServed: totalServedToday,
       turnedAway: turnedAway,
@@ -978,7 +967,7 @@
     stats.itemSales.seasonal.count += sSeasonal; stats.itemSales.seasonal.rev += sSeasonal * pSeasonal;
     stats.itemSales.sweets.count += sSweets; stats.itemSales.sweets.rev += sSweets * pSweets;
 
-    log(`【${state.month}/${state.day} 営業】 売上: +${revenue.toLocaleString()}円 (${totalServedToday}点販売)`, "sales");
+    log(`【${state.month}/${state.day}】 売上: +${revenue.toLocaleString()}円 (${totalServedToday}点販売)`, "sales");
 
     if (turnedAway > 0) {
       if (seatCapacity < staffCapacity) {
@@ -1033,11 +1022,11 @@
     if (yesterdayReport) {
       document.getElementById("yest-date").innerText = yesterdayReport.date;
       let html = `
-        <div style="font-size:0.75rem; background:#eee; padding:6px 10px; border-radius:6px; margin-bottom:8px;">
-          <strong>キャパ能力:</strong> 席限界 ${yesterdayReport.seatCap}人 | 人手限界 ${yesterdayReport.staffCap}人<br>
+        <div style="font-size:0.72rem; background:#eee; padding:6px; border-radius:6px; margin-bottom:6px;">
+          <strong>キャパ能力:</strong> 席 ${yesterdayReport.seatCap}人 | 人手 ${yesterdayReport.staffCap}人<br>
           ${yesterdayReport.turnedAway > 0 
-            ? `<span style="color:var(--danger); font-weight:bold;">⚠️ 機会損失: ${yesterdayReport.turnedAway}名帰宅 (原因: ${yesterdayReport.bottleneckReason})</span>`
-            : `<span style="color:var(--success); font-weight:bold;">✅ 機会損失なし (全員対応完了)</span>`}
+            ? `<span style="color:var(--danger); font-weight:bold;">⚠️ 帰宅: ${yesterdayReport.turnedAway}名 (${yesterdayReport.bottleneckReason})</span>`
+            : `<span style="color:var(--success); font-weight:bold;">✅ 機会損失なし</span>`}
         </div>
         <table class="report-table">
           <thead>
@@ -1058,7 +1047,7 @@
       html += `
           </tbody>
         </table>
-        <div style="margin-top:8px; display:flex; justify-content:space-between; font-weight:bold; font-size:0.82rem;">
+        <div style="margin-top:6px; display:flex; justify-content:space-between; font-weight:bold; font-size:0.78rem;">
           <span>売上: ${yesterdayReport.revenue.toLocaleString()}円</span>
           <span style="color:${yesterdayReport.profit >= 0 ? 'var(--success)' : 'var(--danger)'}">
             純利益: ${yesterdayReport.profit.toLocaleString()}円
@@ -1080,7 +1069,7 @@
     const sorted = Object.values(stats.itemSales).sort((a, b) => b.count - a.count);
     let rankHtml = "";
     sorted.forEach((item) => {
-      rankHtml += `<li><strong>${item.name}</strong>: ${item.count}杯/個 (${item.rev.toLocaleString()}円)</li>`;
+      rankHtml += `<li><strong>${item.name}</strong>: ${item.count}個 (${item.rev.toLocaleString()}円)</li>`;
     });
     document.getElementById("rank-list").innerHTML = rankHtml || "<li>データなし</li>";
   }
